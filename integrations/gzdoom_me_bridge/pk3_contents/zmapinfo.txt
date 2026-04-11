@@ -1,0 +1,4 @@
+GameInfo
+{
+	AddEventHandlers = "ME_BridgeHandler"
+}

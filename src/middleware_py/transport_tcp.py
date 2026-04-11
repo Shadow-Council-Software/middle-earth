@@ -4,8 +4,9 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import json
+import uuid
 from dataclasses import dataclass
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
 from middleware_py.protocol import HOST, PORT, coerce_point, json_dumps_line
 from middleware_py.simulation import Action, ActionType, AuthoritativeServer, Entity, Role, advance_tick
@@ -35,6 +36,8 @@ class LocalGameServer:
     SIM_TICK_HZ = 20.0
 
     def __init__(self) -> None:
+        # Stable identifier for one authoritative process lifetime (heterogeneous FPS+RTS roster).
+        self.session_id = str(uuid.uuid4())
         self.game = self._seed()
         self.clients: Dict[str, ClientSession] = {}
         self.topology = TeamTopology()
@@ -55,7 +58,7 @@ class LocalGameServer:
     async def start(self, host: str = HOST, port: int = PORT) -> None:
         self.server = await asyncio.start_server(self._handle_client, host=host, port=port)
         addr = ", ".join(str(s.getsockname()) for s in (self.server.sockets or []))
-        print(f"LocalGameServer listening on {addr}")
+        print(f"LocalGameServer session_id={self.session_id} listening on {addr}")
         self._sim_task = asyncio.create_task(self._simulation_tick_loop())
 
     async def _simulation_tick_loop(self) -> None:
@@ -82,12 +85,28 @@ class LocalGameServer:
         async with self.server:
             await self.server.serve_forever()
 
+    def _session_roster(self) -> List[Dict[str, str]]:
+        """Ordered roster of connected humans in this mixed-role session (research / UI / anti-cheat hooks)."""
+        rows: List[Dict[str, str]] = []
+        for cid in sorted(self.clients.keys()):
+            s = self.clients[cid]
+            rows.append(
+                {
+                    "client_id": s.client_id,
+                    "role": s.role.value,
+                    "team": s.team,
+                    "entity_id": s.entity_id,
+                }
+            )
+        return rows
+
     async def _send(self, writer: asyncio.StreamWriter, msg: Dict[str, Any]) -> None:
         writer.write(json_dumps_line(msg))
         await writer.drain()
 
     async def _broadcast_state(self, reason: str) -> None:
         state = self.game.snapshot()
+        roster = self._session_roster()
         dead_ids: list[str] = []
         for cid, session in list(self.clients.items()):
             try:
@@ -95,7 +114,9 @@ class LocalGameServer:
                     session.writer,
                     {
                         "type": "state",
+                        "session_id": self.session_id,
                         "reason": reason,
+                        "roster": roster,
                         "you": {
                             "client_id": session.client_id,
                             "role": session.role.value,
@@ -131,13 +152,16 @@ class LocalGameServer:
             writer,
             {
                 "type": "welcome",
+                "session_id": self.session_id,
                 "client_id": client_id,
                 "role": role.value,
                 "team": team,
                 "entity_id": result,
+                "roster": self._session_roster(),
                 "topology": {
                     "rts_per_team": 1,
                     "fps_per_team": len(self.topology.fps_slots[team]),
+                    "teams": sorted(self.topology.fps_slots.keys()),
                 },
             },
         )
@@ -233,6 +257,7 @@ class LocalGameClient:
         self.reader: Optional[asyncio.StreamReader] = None
         self.writer: Optional[asyncio.StreamWriter] = None
         self.entity_id: Optional[str] = None
+        self.session_id: str = ""
 
     async def connect(self) -> None:
         self.reader, self.writer = await asyncio.open_connection(self.host, self.port)
@@ -241,6 +266,7 @@ class LocalGameClient:
         if msg.get("type") != "welcome":
             raise RuntimeError(f"join failed: {msg}")
         self.entity_id = str(msg.get("entity_id"))
+        self.session_id = str(msg.get("session_id", ""))
 
     async def send(self, msg: Dict[str, Any]) -> None:
         if self.writer is None:
@@ -276,7 +302,10 @@ class LocalGameClient:
 async def run_client_cli(client_id: str, role: str, team: str, host: str, port: int) -> None:
     cli = LocalGameClient(client_id=client_id, role=Role(role.upper()), team=team.lower(), host=host, port=port)
     await cli.connect()
-    print(f"connected as {cli.client_id} entity={cli.entity_id} role={cli.role.value} team={cli.team}")
+    print(
+        f"connected as {cli.client_id} entity={cli.entity_id} role={cli.role.value} "
+        f"team={cli.team} session_id={cli.session_id}"
+    )
     print("Commands: move x y | hold | release | ping x y | attack <entity_id> | quit")
 
     async def reader_task() -> None:

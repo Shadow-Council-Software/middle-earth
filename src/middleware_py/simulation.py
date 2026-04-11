@@ -73,6 +73,8 @@ class Entity:
 class AuthoritativeServer:
     # How many grid cells an RTS unit steps per tick while pursuing move_goal.
     RTS_TILES_PER_TICK = 1
+    # Cap pings included in snapshot() to bound wire size in long sessions.
+    SNAPSHOT_PING_TAIL = 32
 
     def __init__(self) -> None:
         self.tick = 0
@@ -383,6 +385,7 @@ class AuthoritativeServer:
 
     def snapshot(self) -> Dict[str, object]:
         ordered = sorted(self.entities.values(), key=lambda e: e.entity_id)
+        tail = self.pings[-self.SNAPSHOT_PING_TAIL :]
         return {
             "tick": self.tick,
             "entities": [
@@ -399,6 +402,7 @@ class AuthoritativeServer:
                 }
                 for e in ordered
             ],
+            "pings": [{"role": r.value, "point": [p[0], p[1]], "tick": t} for r, p, t in tail],
             "last_event": self.events[-1] if self.events else None,
         }
 

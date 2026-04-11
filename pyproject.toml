@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "middle-earth"
-version = "0.1.2"
+version = "0.1.6"
 description = "MIDDLE-EARTH — authoritative grid RTS/FPS game middleware (JSON line protocol over TCP)"
 readme = "README.md"
 requires-python = ">=3.10"

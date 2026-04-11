@@ -9,3 +9,5 @@ venv/
 .env
 .pytest_cache/
 .mypy_cache/
+integrations/**/*.pk3
+integrations/**/*.log

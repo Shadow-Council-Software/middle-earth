@@ -1,0 +1,12 @@
+---
+description: MIDDLE-EARTH as integration hub between game clients; Doom testbed; validation expectations
+alwaysApply: true
+---
+
+# MIDDLE-EARTH — integration layer
+
+- **Role:** MIDDLE-EARTH is the **integration layer between two or more heterogeneous game clients** (e.g. RTS + FPS). Each engine uses **thin adapters** that speak **only** to the middleware (TCP, JSON lines per `docs/protocol-v1.md`). Clients do **not** need a bespoke peer protocol to each other for the coupled session.
+- **Authority:** The server owns the **authoritative** discrete grid, **tick** ordering, **`session_id`**, **`roster`**, and action legality (`src/middleware_py/`).
+- **Doom / source ports:** Treat Doom-family engines and WADs as an **intentional near-term testbed**—familiar, data-rich, good for adapters—while a **multi-game framework** (profiles, versioning, ops) matures. Doom’s **native in-engine multiplayer** is separate from the **cross-client hybrid** session mediated here.
+- **Validation:** When changing integration or protocol behavior, prefer verifying **two distinct clients** through the hub (e.g. GZDoom bridge + RTS adapter), not a single-engine demo.
+- **Canonical docs:** `README.md`, `docs/INTEGRATION.md`, `docs/INTEGRATION_REAL_GAMES.md`, `docs/protocol-v1.md`, `docs/RESEARCH_AND_IP_DISCLOSURE.md`, `integrations/README.md`. Prefer updating those files over duplicating long spec in this rule.

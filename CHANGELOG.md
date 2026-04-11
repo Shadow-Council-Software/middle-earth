@@ -4,6 +4,46 @@ All notable changes to **MIDDLE-EARTH** (repository **`middle-earth`**, Python d
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.1.6] - 2026-04-11
+
+### Changed
+
+- **Documentation:** Clarified product framing—MIDDLE-EARTH as the **hub between two (or more) game clients**; **Doom / source ports** as an early **integration testbed** en route to a **multi-game framework** (`README.md`, `docs/INTEGRATION.md`, `docs/INTEGRATION_REAL_GAMES.md`, `docs/protocol-v1.md`, `docs/RESEARCH_AND_IP_DISCLOSURE.md`).
+
+[0.1.6]: https://github.com/Shadow-Council-Software/middle-earth/releases/tag/v0.1.6
+
+## [0.1.5] - 2026-04-11
+
+### Added
+
+- **Rust WAD-aware RTS client** `integrations/rust_doom_me_rts/` (`me-doom-rts`): reads classic Doom **WAD** map markers + **VERTEXES** / **THINGS**, quantizes to the MIDDLE-EARTH 20×20 grid, speaks **TCP JSON** as **RTS** (stdin command loop).
+- **Documentation:** `docs/DOOM_SOURCE_RUST_RTS.md` (scope vs full Doom-in-Rust port, GPL hygiene); CI job **`rust-me-doom-rts`** (`cargo test` / `cargo build --release`).
+
+[0.1.5]: https://github.com/Shadow-Council-Software/middle-earth/releases/tag/v0.1.5
+
+## [0.1.4] - 2026-04-11
+
+### Added
+
+- **Real-engine integration prototypes:** GZDoom PK3 (`integrations/gzdoom_me_bridge/`) with ZScript `ME_BRIDGE` telemetry; Python bridge `integrations/bridge/me_gzdoom_bridge.py`; Spring-engine Lua widget `integrations/spring_engine/Widgets/middle_earth_bridge.lua`; RTS stdin helper `integrations/bridge/me_rts_repl.py`.
+- **Documentation:** `docs/INTEGRATION_REAL_GAMES.md`, `integrations/README.md`; cross-links from root `README.md`, `docs/INTEGRATION.md`, and `docs/README.md`.
+
+[0.1.4]: https://github.com/Shadow-Council-Software/middle-earth/releases/tag/v0.1.4
+
+## [0.1.3] - 2026-04-11
+
+### Added
+
+- **Unified session fields on the wire:** each `LocalGameServer` exposes a UUID **`session_id`** on `welcome` and `state`; every broadcast includes an ordered **`roster`** of connected clients (`client_id`, `role`, `team`, `entity_id`) for heterogeneous FPS+RTS match integrity.
+- **Snapshot `pings`:** `AuthoritativeServer.snapshot()` now includes a bounded tail of `PING_MAP` events (`role`, grid `point`, `tick`) for cross-role tactical awareness.
+- **Documentation:** `docs/protocol-v1.md` (normative wire spec), `docs/RESEARCH_AND_IP_DISCLOSURE.md` (research / invention-disclosure style notebook with maintenance procedure), `tests/test_transport_session.py` (session/roster regression).
+
+### Changed
+
+- **`welcome.topology`:** added `teams` list for explicit session team enumeration.
+
+[0.1.3]: https://github.com/Shadow-Council-Software/middle-earth/releases/tag/v0.1.3
+
 ## [0.1.2] - 2026-04-11
 
 ### Added

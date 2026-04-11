@@ -114,6 +114,12 @@ class GameplayRegressionTests(unittest.TestCase):
         self.assertEqual(role, Role.RTS)
         self.assertEqual(point, (7, 7))
         self.assertEqual(tick, 1)
+        snap = s.snapshot()
+        self.assertIn("pings", snap)
+        self.assertEqual(len(snap["pings"]), 1)
+        self.assertEqual(snap["pings"][0]["role"], "RTS")
+        self.assertEqual(snap["pings"][0]["point"], [7, 7])
+        self.assertEqual(snap["pings"][0]["tick"], 1)
 
     def test_friendly_fire_blocks_direct_by_default(self) -> None:
         s = AuthoritativeServer()

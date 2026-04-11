@@ -17,3 +17,16 @@ jobs:
       - name: Unit tests
         run: |
           PYTHONPATH=src python3 -m unittest discover -s tests -p "test_*.py" -v
+
+  rust-me-doom-rts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: stable
+      - name: Cargo test + build (me-doom-rts)
+        working-directory: integrations/rust_doom_me_rts
+        run: |
+          cargo test --verbose
+          cargo build --release --verbose

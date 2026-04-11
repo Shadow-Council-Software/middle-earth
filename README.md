@@ -1,6 +1,8 @@
 # MIDDLE-EARTH
 
-Authoritative **grid** simulation for coupled **RTS + FPS** play: entities, teams, actions, and a **line-delimited JSON** protocol over **TCP**.
+**Integration layer** between **two (or more) game clients** of different genres: it sits **between** them as the shared **authoritative** match brain—**not** inside either engine—using a **discrete grid** simulation, entities, teams, actions, and a **line-delimited JSON** protocol over **TCP**.
+
+**Near-term testbed:** **Doom-family** titles and source ports (GZDoom, Chocolate Doom lineage, WAD tooling) are deliberately used as a **fast, familiar** way to exercise bridges, telemetry, and session semantics while the **multi-game integration framework** matures. Doom’s own multiplayer stacks remain **in-engine**; coupled hybrid play is mediated by **MIDDLE-EARTH** as the cross-client hub.
 
 Python package name on disk: **`middle-earth`** (this repository). Import path remains **`middleware_py`** for compatibility with existing clients and the `rts-vs-fps-game` harness.
 
@@ -53,6 +55,13 @@ The demo game **`rts-vs-fps-game`** also accepts a sibling folder named `middle-
 ```bash
 PYTHONPATH=src python3 -m unittest discover -s tests -p "test_*.py" -v
 ```
+
+## Protocol and research docs
+
+- **[docs/protocol-v1.md](docs/protocol-v1.md)** — wire format and unified tick semantics for mixed RTS/FPS sessions.
+- **[docs/RESEARCH_AND_IP_DISCLOSURE.md](docs/RESEARCH_AND_IP_DISCLOSURE.md)** — technical narrative and dated disclosure maintenance (whitepaper / IP workflows).
+- **[docs/INTEGRATION_REAL_GAMES.md](docs/INTEGRATION_REAL_GAMES.md)** — GZDoom (Doom WAD) + Spring RTS–family bridges under `integrations/`.
+- **[docs/DOOM_SOURCE_RUST_RTS.md](docs/DOOM_SOURCE_RUST_RTS.md)** — Rust RTS client from WAD map data (`integrations/rust_doom_me_rts/`).
 
 ## Changelog
 
