@@ -1,8 +1,28 @@
 # Changelog
 
-All notable changes to **game-middleware-py** are documented here.
+All notable changes to **MIDDLE-EARTH** (repository **`middle-earth`**, Python distribution **`middle-earth`**, import package **`middleware_py`**) are documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [0.1.2] - 2026-04-11
+
+### Added
+
+- **MIT `LICENSE`** file and **`scripts/publish-to-github.sh`** to create the GitHub repository and push (via `gh repo create`).
+
+### Changed
+
+- **README:** Point to **rts-vs-fps-game** as the documentation / spec source; reference `docs/for-middle-earth/SOURCE-INDEX.md` there for docs that back this package; document publish script.
+
+[0.1.2]: https://github.com/Shadow-Council-Software/middle-earth/releases/tag/v0.1.2
+
+## [0.1.1] - 2026-04-11
+
+### Changed
+
+- **Project branding:** codename **MIDDLE-EARTH**; repository directory **`middle-earth`**; PyPI/setuptools name **`middle-earth`**.
+- **Console script:** **`middle-earth-server`** (alias **`game-middleware-server`** retained).
+- **Metadata:** homepage and description updated for Shadow Council Software GitHub org.
 
 ## [0.1.0] - 2026-04-11
 
@@ -17,14 +37,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Topology** (`middleware_py.topology`): team/session wiring for joins.
 - **Protocol helpers** (`middleware_py.protocol`): `json_dumps_line`, `coerce_point`, default HOST/PORT.
 - **CLI** (`middleware_py.cli`): `server` and `client` subcommands.
-- **Console script**: `game-middleware-server` → `middleware_py.cli:main`.
 
 ### Changed
 
 - Package layout: **src** layout (`src/middleware_py/`) for setuptools and editable installs.
 
-### Notes
-
-- Version **0.1.0** matches the simulation and protocol behavior at extraction time; bump semver when wire format or snapshot schema changes.
-
-[0.1.0]: https://github.com/example/game-middleware-py/releases/tag/v0.1.0
+[0.1.1]: https://github.com/Shadow-Council-Software/middle-earth/releases/tag/v0.1.1
+[0.1.0]: https://github.com/Shadow-Council-Software/middle-earth/releases/tag/v0.1.0
