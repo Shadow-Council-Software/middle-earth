@@ -56,6 +56,18 @@ The demo game **`rts-vs-fps-game`** also accepts a sibling folder named `middle-
 PYTHONPATH=src python3 -m unittest discover -s tests -p "test_*.py" -v
 ```
 
+Hub smoke (RTS + FPS, no GZDoom):
+
+```bash
+PYTHONPATH=src python3 scripts/smoke_hub_two_clients.py
+```
+
+GZDoom + ME command reminder:
+
+```bash
+./scripts/run_gzdoom_me_demo.sh
+```
+
 ## Protocol and research docs
 
 - **[docs/protocol-v1.md](docs/protocol-v1.md)** — wire format and unified tick semantics for mixed RTS/FPS sessions.

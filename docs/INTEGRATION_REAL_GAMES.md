@@ -73,7 +73,9 @@ PYTHONPATH=src python3 integrations/bridge/me_gzdoom_bridge.py \
   --min-x 0 --max-x 3584 --min-y 0 --max-y 3584
 ```
 
-The bridge joins as **FPS**, maps telemetry to `MOVE_TO` + `SET_YAW`, and drains server `state` lines (use `-v` to print them).
+The bridge joins as **FPS**, maps telemetry to `MOVE_TO` + `SET_YAW`, and drains server `state` lines.
+
+**Seeing inputs:** by default **`--trace-inputs`** is on (disable with **`--no-trace-inputs`**). The bridge prints **`[doom>>]`** lines from parsed `ME_BRIDGE` telemetry, **`[me->]`** for each action sent, and **`[me<<]`** compact lines from each `state` (your entity position + tick). Command cheat sheet: **`./scripts/run_gzdoom_me_demo.sh`**.
 
 ## D. RTS side — Spring widget (real engine)
 

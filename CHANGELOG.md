@@ -4,6 +4,20 @@ All notable changes to **MIDDLE-EARTH** (repository **`middle-earth`**, Python d
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.1.7] - 2026-04-11
+
+### Added
+
+- **`scripts/smoke_hub_two_clients.py`:** automated hub smoke (RTS+FPS, `MOVE_TO`, roster/`session_id` checks).
+- **`scripts/run_gzdoom_me_demo.sh`:** prints copy-paste commands for GZDoom + ME + optional RTS REPL.
+
+### Changed
+
+- **`me_gzdoom_bridge.py`:** **`--trace-inputs`** (default on; **`--no-trace-inputs`** to quiet) logs `[doom>>]` telemetry, `[me->]` actions, `[me<<]` compact `state` for the joined entity.
+- **Docs:** `README.md`, `docs/INTEGRATION_REAL_GAMES.md` — trace behavior and script references.
+
+[0.1.7]: https://github.com/Shadow-Council-Software/middle-earth/releases/tag/v0.1.7
+
 ## [0.1.6] - 2026-04-11
 
 ### Changed

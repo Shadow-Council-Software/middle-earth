@@ -61,12 +61,22 @@ def yaw_bucket(deg: float, step: float) -> float:
     return round((float(deg) % 360.0) / s) * s
 
 
-async def _drain_client(cli: LocalGameClient, verbose: bool) -> None:
+async def _drain_client(cli: LocalGameClient, *, verbose: bool, trace_inputs: bool) -> None:
+    eid = cli.entity_id or ""
     while True:
         msg = await cli.recv()
-        if verbose and msg.get("type") == "state":
+        if msg.get("type") == "state":
             snap = msg.get("snapshot") or {}
-            print(f"[me] state tick={snap.get('tick')} roster={msg.get('roster')}", flush=True)
+            if trace_inputs and eid:
+                ent = next((e for e in snap.get("entities", []) if e.get("id") == eid), None)
+                pos = ent.get("pos") if ent else None
+                print(
+                    f"[me<<] tick={snap.get('tick')} my_entity={eid} my_pos={pos} "
+                    f"last={snap.get('last_event')}",
+                    flush=True,
+                )
+            elif verbose:
+                print(f"[me] state tick={snap.get('tick')} roster={msg.get('roster')}", flush=True)
         elif verbose:
             print(f"[me] {msg}", flush=True)
 
@@ -114,7 +124,9 @@ async def _run_async(args: argparse.Namespace) -> None:
     await cli.connect()
     print(f"[me] joined session_id={cli.session_id} entity_id={cli.entity_id}", flush=True)
 
-    drain = asyncio.create_task(_drain_client(cli, args.verbose))
+    drain = asyncio.create_task(
+        _drain_client(cli, verbose=args.verbose, trace_inputs=args.trace_inputs)
+    )
     q: asyncio.Queue[str] = asyncio.Queue()
     if args.log_file:
         asyncio.create_task(_pump_log_file(Path(args.log_file), q))
@@ -134,16 +146,26 @@ async def _run_async(args: argparse.Namespace) -> None:
             m = _LINE.match(line.strip())
             if not m:
                 continue
-            fx, fy, ang, _map = float(m.group(1)), float(m.group(2)), float(m.group(3)), m.group(4)
+            fx, fy, ang, map_name = float(m.group(1)), float(m.group(2)), float(m.group(3)), m.group(4)
             cell = quantize(fx, fy, bounds)
             yb = yaw_bucket(ang, args.yaw_step)
+            if args.trace_inputs:
+                print(
+                    f"[doom>>] map={map_name} x={fx:.1f} y={fy:.1f} ang={ang:.1f} "
+                    f"-> cell=({cell[0]},{cell[1]}) yaw_q={yb:.0f}",
+                    flush=True,
+                )
             moved = last_cell != cell
             turned = last_yaw is None or abs(last_yaw - yb) >= args.yaw_step * 0.5
             if moved:
                 preserve = args.preserve_facing if role == Role.FPS else False
+                if args.trace_inputs:
+                    print(f"[me->] MOVE_TO target={list(cell)} preserve_facing={preserve}", flush=True)
                 await cli.move_to(cell[0], cell[1], preserve_facing=preserve)
                 last_cell = cell
             if turned and role == Role.FPS:
+                if args.trace_inputs:
+                    print(f"[me->] SET_YAW yaw_deg={yb % 360.0:.1f}", flush=True)
                 await cli.send(
                     {
                         "type": "action",
@@ -178,6 +200,12 @@ def main() -> None:
     p.add_argument("--send-cooldown", type=float, default=0.0, help="Sleep after each handled telemetry line")
     p.add_argument("--preserve-facing", action="store_true", help="FPS MOVE_TO preserve_facing=true")
     p.add_argument("-v", "--verbose", action="store_true")
+    p.add_argument(
+        "--trace-inputs",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Print GZDoom telemetry -> ME actions and compact state lines (use --no-trace-inputs to quiet)",
+    )
     args = p.parse_args()
     if bool(args.log_file) == bool(args.stdin):
         p.error("Specify exactly one of: --log-file PATH or --stdin")
