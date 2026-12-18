@@ -207,7 +207,33 @@ mod tests {
             max_y: 100,
             player1: None,
         };
+        // Matches integrations/bridge/me_gzdoom_bridge.py::quantize:
+        // int(((50 - 0) / (100 - 0)) * (20 - 1)) == int(9.5) == 9
         let (gx, gy) = doom_to_me_cell(50, 50, &b, 20, 20);
-        assert_eq!((gx, gy), (10, 10));
+        assert_eq!((gx, gy), (9, 9));
+    }
+
+    #[test]
+    fn quantize_bounds_and_clamping() {
+        let b = MapSummary {
+            min_x: -100,
+            max_x: 100,
+            min_y: 0,
+            max_y: 200,
+            player1: None,
+        };
+        assert_eq!(doom_to_me_cell(-100, 0, &b, 20, 20), (0, 0));
+        assert_eq!(doom_to_me_cell(100, 200, &b, 20, 20), (19, 19));
+        assert_eq!(doom_to_me_cell(-500, -50, &b, 20, 20), (0, 0));
+        assert_eq!(doom_to_me_cell(500, 500, &b, 20, 20), (19, 19));
+
+        let degenerate = MapSummary {
+            min_x: 42,
+            max_x: 42,
+            min_y: 7,
+            max_y: 7,
+            player1: None,
+        };
+        assert_eq!(doom_to_me_cell(42, 7, &degenerate, 20, 20), (0, 0));
     }
 }
